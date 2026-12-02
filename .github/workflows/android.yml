@@ -14,6 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,21 +27,40 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Extract Android project from uploaded ZIP
         shell: bash
         run: |
           set -euo pipefail
+
           ZIP_FILE="ADEL_RESIDENTIAL_3D_Starter.zip"
-          test -f "$ZIP_FILE" || { echo "Missing $ZIP_FILE in repository root"; exit 1; }
+
+          test -f "$ZIP_FILE" || {
+            echo "Missing $ZIP_FILE in repository root"
+            exit 1
+          }
+
           mkdir -p _starter_extract
           unzip -q "$ZIP_FILE" -d _starter_extract
+
           PROJECT_DIR="_starter_extract/ADEL_RESIDENTIAL_3D_Starter"
-          test -f "$PROJECT_DIR/settings.gradle" || { echo "Project settings.gradle not found"; exit 1; }
+
+          test -f "$PROJECT_DIR/settings.gradle" || {
+            echo "Project settings.gradle not found"
+            exit 1
+          }
+
           cp -a "$PROJECT_DIR"/. .
+
           test -f settings.gradle
           test -f app/build.gradle
 
@@ -58,4 +78,3 @@ jobs:
           name: ADEL-RESIDENTIAL-3D-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
